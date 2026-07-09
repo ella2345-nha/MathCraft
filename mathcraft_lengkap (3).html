@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathCraft - Membangun Konsep, Mengasah Logika</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Icon Menu Sidebar -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* === CSS VARIABEL & RESET === */
+        :root {
+            --bg-main: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary: #10B981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            --sidebar-bg: #0b1121;
+            --loading-bg: #0b1121;
+        }
+
+        [data-theme="light"] {
+            --bg-main: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --glass-bg: rgba(255, 255, 255, 0.8);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+            --sidebar-bg: #ffffff;
+            --loading-bg: #f1f5f9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* === APP LAYOUT & SIDEBAR === */
+        body { 
+            background: var(--bg-main); 
+            color: var(--text-main); 
+            display: flex;
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* Sidebar Kiri */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            height: 100vh;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 2.5rem;
+            text-decoration: none;
+        }
+        .sidebar-logo span { color: var(--primary); }
+        .sidebar-logo i { font-size: 1.8rem; color: #6366f1; }
+        
+        /* Daftar Menu Sidebar */
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 0.75rem;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+        .sidebar-menu li a:hover {
+            background-color: var(--glass-border);
+            color: var(--text-main);
+        }
+        .sidebar-menu li a.active {
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            font-weight: 600;
+        }
+        .sidebar-menu li a i { width: 24px; text-align: center; font-size: 1.1rem; }
+
+        /* Profil Card di Bawah Menu Sidebar */
+        .sidebar-profile {
+            background: var(--glass-border);
+            border: 1px solid var(--glass-border);
+            padding: 1rem;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: auto; 
+        }
+        .profile-header { display: flex; align-items: center; gap: 1rem; }
+        .profile-img {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: url('https://api.dicebear.com/7.x/avataaars/svg?seed=Rifqi') center/cover;
+            background-color: #cbd5e1;
+        }
+        .profile-text h4 { font-size: 0.9rem; margin: 0; color: var(--text-main); }
+        .profile-text p { font-size: 0.75rem; margin: 0; color: var(--text-muted); }
+        .level-info { width: 100%; }
+        .level-info p { font-size: 0.75rem; margin-bottom: 0.4rem; color: var(--text-main); font-weight: 600; display: flex; justify-content: space-between; }
+        .level-info p span { color: var(--text-muted); font-weight: normal; }
+        .level-bar { width: 100%; height: 6px; background: var(--glass-border); border-radius: 3px; overflow: hidden; }
+        .level-progress { width: 78%; height: 100%; background: linear-gradient(90deg, #6366f1, #a855f7); border-radius: 3px; }
+
+        /* Area Konten Utama (Sebelah Kanan) */
+        .main-content {
+            flex: 1;
+            height: 100vh;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            background: var(--bg-main);
+            position: relative;
+        }
+        
+        /* === UTILITIES (Glassmorphism, Animations) === */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            text-decoration: none;
+            text-align: center;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-secondary:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        .section-title { text-align: center; margin-bottom: 2rem; font-size: 2rem; color: var(--primary); }
+        section { padding: 4rem 5%; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes elegantSpin { 0% { transform: rotateX(-20deg) rotateY(0deg); } 100% { transform: rotateX(-20deg) rotateY(360deg); } }
+        @keyframes elegantSpinRev { 0% { transform: rotateX(-15deg) rotateY(360deg); } 100% { transform: rotateX(-15deg) rotateY(0deg); } }
+        
+        /* === LOADING SCREEN === */
+        .loading-screen { position: fixed; inset: 0; background: var(--loading-bg); z-index: 9999; display: flex; justify-content: center; align-items: center; flex-direction: column; transition: opacity 0.5s ease; }
+        .loader-cube { width: 50px; height: 50px; background: var(--primary); animation: loaderSpin 1.5s infinite ease-in-out; }
+        @keyframes loaderSpin { 0% { transform: perspective(120px) rotateX(0deg) rotateY(0deg); } 50% { transform: perspective(120px) rotateX(-180.1deg) rotateY(0deg); } 100% { transform: perspective(120px) rotateX(-180deg) rotateY(-179.9deg); } }
+
+        /* === POPUPS & MODALS === */
+        .popup-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .popup-overlay.active { opacity: 1; visibility: visible; }
+        .popup-content {
+            width: 90%; max-width: 650px; padding: 2rem;
+            transform: scale(0.8); transition: 0.3s;
+            background: var(--bg-main);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .popup-overlay.active .popup-content { transform: scale(1); }
+        .popup-content ul { margin: 1rem 0 1.5rem 1.5rem; line-height: 1.6; }
+
+        /* === BERANDA (Hero) === */
+        .hero {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 6rem 5% 4rem; min-height: 85vh;
+            gap: 4rem; text-align: center;
+        }
+        .hero-text { flex: 1; animation: fadeIn 1s ease; width: 100%; max-width: 800px; }
+        .hero-text h1 { font-size: 3.5rem; color: var(--primary); margin-bottom: 1rem; line-height: 1.2; font-weight: 800; }
+        .hero-text p { font-size: 1.2rem; margin-bottom: 2.5rem; color: var(--text-muted); line-height: 1.6; }
+        .hero-buttons { display: flex; justify-content: center; gap: 1rem; }
+        
+        /* Arena Visualisasi 3 Bangun Ruang CSS 3D */
+        .hero-visual {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        .scene-3d-group {
+            display: flex;
+            flex-direction: row; 
+            justify-content: center;
+            align-items: center;
+            gap: 4rem; 
+            transform-style: preserve-3d;
+            flex-wrap: nowrap; 
+        }
+
+        /* Definisi CSS 3D Bentuk di Beranda */
+        .hero-cube-wrap { perspective: 600px; }
+        .hero-cube {
+            width: 80px; height: 80px;
+            transform-style: preserve-3d;
+            animation: elegantSpin 14s linear infinite;
+        }
+        .hc-face {
+            position: absolute; width: 80px; height: 80px;
+            background: rgba(99, 102, 241, 0.3);
+            border: 2px solid var(--primary);
+        }
+        .hc-front  { transform: rotateY(  0deg) translateZ(40px); }
+        .hc-back   { transform: rotateY(180deg) translateZ(40px); }
+        .hc-right  { transform: rotateY( 90deg) translateZ(40px); }
+        .hc-left   { transform: rotateY(-90deg) translateZ(40px); }
+        .hc-top    { transform: rotateX( 90deg) translateZ(40px); }
+        .hc-bottom { transform: rotateX(-90deg) translateZ(40px); }
+
+        .hero-block-wrap { perspective: 600px; }
+        .hero-block {
+            width: 120px; height: 70px;
+            transform-style: preserve-3d;
+            animation: elegantSpinRev 18s linear infinite;
+        }
+        .hb-face {
+            position: absolute;
+            background: rgba(16, 185, 129, 0.3);
+            border: 2px solid var(--secondary);
+        }
+        .hb-front  { width: 120px; height: 70px; transform: rotateY(  0deg) translateZ(35px); }
+        .hb-back   { width: 120px; height: 70px; transform: rotateY(180deg) translateZ(35px); }
+        .hb-right  { width: 70px; height: 70px; transform: rotateY( 90deg) translateZ(85px); }
+        .hb-left   { width: 70px; height: 70px; transform: rotateY(-90deg) translateZ(35px); }
+        .hb-top    { width: 120px; height: 70px; transform: rotateX( 90deg) translateZ(35px); }
+        .hb-bottom { width: 120px; height: 70px; transform: rotateX(-90deg) translateZ(35px); }
+
+        .hero-prism-wrap { perspective: 600px; }
+        .hero-prism {
+            width: 80px; height: 80px;
+            transform-style: preserve-3d;
+            animation: elegantSpin 16s linear infinite;
+        }
+        .hpr-face { position: absolute; }
+        .hpr-front { width: 80px; height: 80px; transform: translateZ(40px); }
+        .hpr-back { width: 80px; height: 80px; transform: translateZ(-40px); }
+        .hpr-bottom { width: 80px; height: 80px; background: rgba(168, 85, 247, 0.3); border: 2px solid #a855f7; transform: translateY(40px) rotateX(-90deg); }
+        .hpr-left { width: 80px; height: 89.44px; background: rgba(168, 85, 247, 0.3); border: 2px solid #a855f7; transform: translate(-20px, -4.72px) rotateY(-90deg) rotateX(26.57deg); }
+        .hpr-right { width: 80px; height: 89.44px; background: rgba(168, 85, 247, 0.3); border: 2px solid #a855f7; transform: translate(20px, -4.72px) rotateY(90deg) rotateX(26.57deg); }
+
+        .hero-pyramid-wrap { perspective: 600px; }
+        .hero-pyramid {
+            width: 90px; height: 90px;
+            transform-style: preserve-3d;
+            animation: elegantSpinRev 15s linear infinite; 
+            transform-origin: 50% 51px; 
+        }
+        .hp-base {
+            position: absolute; width: 90px; height: 90px;
+            background: rgba(245, 158, 11, 0.3);
+            border: 2px solid var(--warning);
+            /* PERBAIKAN: Meletakkan alas di bawah limas (sejajar dengan pertemuan sisi segitiga) */
+            transform: translateY(45px) rotateX(-90deg); 
+        }
+        .hp-face {
+            position: absolute; width: 90px; height: 90px;
+            transform-origin: 50% 100%;
+        }
+        .hp-front  { transform: rotateY(   0deg) translateZ(45px) rotateX(30deg); }
+        .hp-back   { transform: rotateY( 180deg) translateZ(45px) rotateX(30deg); }
+        .hp-right  { transform: rotateY(  90deg) translateZ(45px) rotateX(30deg); }
+        .hp-left   { transform: rotateY( -90deg) translateZ(45px) rotateX(30deg); }
+
+        /* === MATERI GRID === */
+        .materi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; margin-bottom: 4rem; }
+        .materi-card { padding: 2rem; text-align: center; transition: 0.3s; }
+        .materi-card:hover { transform: translateY(-10px); }
+        .card-3d-container { height: 120px; display: flex; justify-content: center; align-items: center; margin-bottom: 1.5rem; transform: scale(0.8); transform-style: preserve-3d; }
+
+        /* === SIMULATOR === */
+        .simulator-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .sim-input, .sim-output { padding: 2rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-main); }
+        .form-group input, .form-group select { width: 100%; padding: 0.8rem; border-radius: 0.5rem; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-main); }
+        .result-box { background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: 0.5rem; margin-top: 1rem; border: 1px solid rgba(16,185,129,0.3); }
+
+        /* === AI TUTOR === */
+        .chat-container { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; height: 500px; }
+        .chat-box { flex: 1; padding: 1.5rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
+        .message { max-width: 70%; padding: 1rem; border-radius: 1rem; }
+        .msg-bot { background: var(--primary); color: white; align-self: flex-start; border-bottom-left-radius: 0; }
+        .msg-user { background: var(--secondary); color: white; align-self: flex-end; border-bottom-right-radius: 0; }
+        .chat-input { display: flex; gap: 10px; padding: 1rem; border-top: 1px solid var(--glass-border); }
+        .chat-input input { flex: 1; padding: 0.8rem; border-radius: 20px; border: 1px solid var(--glass-border); background: var(--glass-bg); color:var(--text-main); }
+
+        /* === LATIHAN & EVALUASI === */
+        .quiz-container { max-width: 800px; margin: 0 auto; text-align: center; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+        .option-btn { padding: 1rem; background: var(--glass-bg); border: 2px solid var(--primary); border-radius: 0.5rem; cursor: pointer; transition: 0.3s; color: var(--text-main); }
+        .option-btn:hover, .option-btn.selected { background: var(--primary); color: white; }
+        #evaluasi { display: none; text-align: center; }
+        .score-circle { width: 150px; height: 150px; border-radius: 50%; background: var(--primary); color: white; display: flex; justify-content: center; align-items: center; font-size: 3rem; margin: 2rem auto; }
+
+        /* === FOOTER === */
+        footer { text-align: center; padding: 2rem; background: var(--glass-border); margin-top: 4rem; }
+
+        /* Responsive Layar HP */
+        @media (max-width: 768px) {
+            .sidebar { 
+                width: 200px; 
+                padding: 1rem;
+            }
+            .sidebar-logo { font-size: 1.2rem; }
+            .sidebar-menu li a { font-size: 0.85rem; padding: 0.6rem 0.8rem; }
+            
+            .hero, .simulator-grid { flex-direction: column; grid-template-columns: 1fr; }
+            .materi-grid { grid-template-columns: 1fr; }
+            .hero-text h1 { font-size: 2.5rem; }
+            .scene-3d-group { 
+                flex-direction: row; 
+                gap: 1.5rem; 
+                margin-top: 2rem; 
+                transform: scale(0.65); 
+            }
+            .hero-visual { height: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. LOADING SCREEN -->
+    <div id="loading" class="loading-screen">
+        <div class="loader-cube"></div>
+        <h2 style="margin-top: 1rem; color: var(--text-main);">Memuat MathCraft...</h2>
+    </div>
+
+    <!-- 2 & 3. POPUPS CAPAIAN & TUJUAN -->
+    <div class="popup-overlay" id="popup-capaian">
+        <div class="popup-content glass">
+            <h2 style="color: var(--primary); margin-bottom: 1rem;">📚 Capaian Pembelajaran</h2>
+            <p>Peserta didik mampu:</p>
+            <ul>
+                <li>Mendefinisikan bangun ruang sisi datar.</li>
+                <li>Menjelaskan unsur kubus, balok, prisma, dan limas.</li>
+                <li>Menghitung luas permukaan & volume.</li>
+                <li>Menyajikan bangun ruang (gambar, model, jaring-jaring).</li>
+                <li>Menghubungkan konsep luas bangun datar dengan ruang.</li>
+                <li>Menyelesaikan masalah kontekstual.</li>
+            </ul>
+            <button class="btn btn-primary" onclick="nextPopup()">Lanjut ke Tujuan Pembelajaran</button>
+        </div>
+    </div>
+
+    <div class="popup-overlay" id="popup-tujuan">
+        <div class="popup-content glass">
+            <h2 style="color: var(--secondary); margin-bottom: 1rem;">🎯 Tujuan Pembelajaran</h2>
+            <p>Setelah pembelajaran, peserta didik diharapkan mampu:</p>
+            <ul>
+                <li>Menjelaskan pengertian menggunakan bahasa sendiri.</li>
+                <li>Mengidentifikasi unsur-unsur secara akurat.</li>
+                <li>Menghitung luas permukaan dan volume setiap bangun ruang.</li>
+                <li>Menyelesaikan berbagai masalah nyata terkait materi.</li>
+            </ul>
+            <button class="btn btn-secondary" onclick="closePopups()">Saya Siap Belajar</button>
+        </div>
+    </div>
+
+    <!-- MODAL DETAIL MATERI (MENGANDUNG 3D INTERAKTIF DI DALAMNYA) -->
+    <div class="popup-overlay" id="popup-detail-materi">
+        <div class="popup-content glass">
+            <h2 id="modal-materi-title" style="color: var(--primary); margin-bottom: 1rem; text-align: center;">Detail Materi</h2>
+            
+            <div id="modal-materi-3d" style="background: rgba(99, 102, 241, 0.05); border: 1px solid var(--glass-border); border-radius: 1rem; margin-bottom: 1.5rem; padding: 2rem 1rem;">
+                <!-- 3D visual diinjeksi via JavaScript -->
+            </div>
+
+            <div id="modal-materi-body" style="line-height: 1.6; margin-bottom: 1.5rem; text-align: left;">
+                <!-- Konten teks diinjeksi via JavaScript -->
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="btn btn-primary" onclick="closeMateriModal()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. SIDEBAR MENU KIRI -->
+    <aside class="sidebar" id="sidebar">
+        <a href="#" class="sidebar-logo">
+            <i class="fa-solid fa-cubes"></i>
+            Math<span>Craft</span>
+        </a>
+        <ul class="sidebar-menu">
+            <li><a href="#beranda" class="active"><i class="fa-solid fa-house"></i> Beranda</a></li>
+            <li><a href="#materi"><i class="fa-solid fa-book-open"></i> Materi & 3D</a></li>
+            <li><a href="#simulator"><i class="fa-solid fa-calculator"></i> Kalkulator</a></li>
+            <li><a href="#ai-tutor"><i class="fa-solid fa-robot"></i> AI Tutor</a></li>
+            <li><a href="#latihan"><i class="fa-solid fa-pencil"></i> Latihan</a></li>
+            <li style="margin-top: 1rem;"><a href="#" id="theme-toggle"><i class="fa-solid fa-sun"></i> Mode Terang</a></li>
+        </ul>
+
+        <!-- Profil User Card -->
+        <div class="sidebar-profile">
+            <div class="profile-header">
+                <div class="profile-img"></div>
+                <div class="profile-text">
+                    <p>Halo,</p>
+                    <h4>Siswa Hebat!</h4>
+                </div>
+            </div>
+            <div class="level-info">
+                <p>Level 12 <span>2.350 / 3.000 XP</span></p>
+                <div class="level-bar">
+                    <div class="level-progress"></div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 5. MAIN CONTENT -->
+    <main class="main-content">
+        
+        <!-- HALAMAN BERANDA HERO -->
+        <section id="beranda" class="hero">
+            <div class="hero-text">
+                <h1>Selamat Datang di MathCraft</h1>
+                <p>Belajar Bangun Ruang Sisi Datar menjadi lebih mudah melalui animasi, visualisasi interaktif, simulasi, latihan adaptif, dan AI Tutor.</p>
+                <div class="hero-buttons">
+                    <a href="#materi" class="btn btn-primary">Mulai Belajar</a>
+                    <a href="#materi" class="btn btn-secondary">Pilih Materi</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="scene-3d-group">
+                    <div class="hero-cube-wrap">
+                        <div class="hero-cube">
+                            <div class="hc-face hc-front"></div><div class="hc-face hc-back"></div><div class="hc-face hc-right"></div>
+                            <div class="hc-face hc-left"></div><div class="hc-face hc-top"></div><div class="hc-face hc-bottom"></div>
+                        </div>
+                    </div>
+                    <div class="hero-block-wrap">
+                        <div class="hero-block">
+                            <div class="hb-face hb-front"></div><div class="hb-face hb-back"></div><div class="hb-face hb-right"></div>
+                            <div class="hb-face hb-left"></div><div class="hb-face hb-top"></div><div class="hb-face hb-bottom"></div>
+                        </div>
+                    </div>
+                    <div class="hero-prism-wrap">
+                        <div class="hero-prism">
+                            <div class="hpr-face hpr-front"><svg width="80" height="80"><polygon points="40,2 2,78 78,78" fill="rgba(168, 85, 247, 0.5)" stroke="#a855f7" stroke-width="2"/></svg></div>
+                            <div class="hpr-face hpr-back"><svg width="80" height="80"><polygon points="40,2 2,78 78,78" fill="rgba(168, 85, 247, 0.5)" stroke="#a855f7" stroke-width="2"/></svg></div>
+                            <div class="hpr-face hpr-bottom"></div><div class="hpr-face hpr-left"></div><div class="hpr-face hpr-right"></div>
+                        </div>
+                    </div>
+                    <div class="hero-pyramid-wrap">
+                        <div class="hero-pyramid">
+                            <div class="hp-base"></div>
+                            <div class="hp-face hp-front"><svg width="90" height="90"><polygon points="45,2 88,88 2,88" fill="rgba(245, 158, 11, 0.5)" stroke="var(--warning)" stroke-width="2"/></svg></div>
+                            <div class="hp-face hp-back"><svg width="90" height="90"><polygon points="45,2 88,88 2,88" fill="rgba(245, 158, 11, 0.5)" stroke="var(--warning)" stroke-width="2"/></svg></div>
+                            <div class="hp-face hp-right"><svg width="90" height="90"><polygon points="45,2 88,88 2,88" fill="rgba(245, 158, 11, 0.5)" stroke="var(--warning)" stroke-width="2"/></svg></div>
+                            <div class="hp-face hp-left"><svg width="90" height="90"><polygon points="45,2 88,88 2,88" fill="rgba(245, 158, 11, 0.5)" stroke="var(--warning)" stroke-width="2"/></svg></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MATERI -->
+        <section id="materi">
+            <h2 class="section-title">Materi & Visualisasi 3D</h2>
+            
+            <div class="materi-grid">
+                <!-- Kubus -->
+                <div class="materi-card glass">
+                    <div class="card-3d-container">
+                        <div class="hero-cube-wrap" style="animation: none;">
+                            <div class="hero-cube">
+                                <div class="hc-face hc-front"></div><div class="hc-face hc-back"></div><div class="hc-face hc-right"></div>
+                                <div class="hc-face hc-left"></div><div class="hc-face hc-top"></div><div class="hc-face hc-bottom"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <h3>Kubus</h3>
+                    <p style="margin: 1rem 0; font-size: 0.9rem; color: var(--text-muted);">Bangun ruang dengan 6 sisi persegi identik.</p>
+                    <button class="btn btn-primary" onclick="showMateriDetail('kubus')">Pelajari Detail</button>
+                </div>
+                <!-- Balok -->
+                <div class="materi-card glass">
+                    <div class="card-3d-container">
+                        <div class="hero-block-wrap" style="animation: none;">
+                            <div class="hero-block">
+                                <div class="hb-face hb-front"></div><div class="hb-face hb-back"></div><div class="hb-face hb-right"></div>
+                                <div class="hb-face hb-left"></div><div class="hb-face hb-top"></div><div class="hb-face hb-bottom"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <h3>Balok</h3>
+                    <p style="margin: 1rem 0; font-size: 0.9rem; color: var(--text-muted);">Bangun ruang dengan 3 pasang sisi persegi panjang.</p>
+                    <button class="btn btn-primary" onclick="showMateriDetail('balok')">Pelajari Detail</button>
+                </div>
+                <!-- Prisma -->
+                <div class="materi-card glass">
+                    <div class="card-3d-container">
+                        <div class="hero-prism-wrap" style="animation: none;">
+                            <div class="hero-prism">
+                                <div class="hpr-face hpr-front"><svg width="80" height="80"><polygon points="40,2 2,78 78,78" fill="rgba(168, 85, 247, 0.5)" stroke="#a855f7" stroke-width="2"/></svg></div>
+                                <div class="hpr-face hpr-back"><svg width="80" height="80"><polygon points="40,2 2,78 78,78" fill="rgba(168, 85, 247, 0.5)" stroke="#a855f7" stroke-width="2"/></svg></div>
+                                <div class="hpr-face hpr-bottom"></div><div class="hpr-face hpr-left"></div><div class="hpr-face hpr-right"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <h3>Prisma</h3>
+                    <p style="margin: 1rem 0; font-size: 0.9rem; color: var(--text-muted);">Bangun ruang dengan alas dan tutup sejajar kongruen.</p>
+                    <button class="btn btn-primary" onclick="showMateriDetail('prisma')">Pelajari Detail</button>
+                </div>
+                <!-- Limas -->
+                <div class="materi-card glass">
+                    <div class="card-3d-container">
+                        <div class="hero-pyramid-wrap" style="animation: none;">
+                            <div class="hero-pyramid">
+                                <div class="hp-base"></div>
+                                <div class="hp-face hp-front"><svg width="90" height="90"><polygon points="45,2 88,88 2,88" fill="rgba(245, 158, 11, 0.5)" stroke="var(--warning)" stroke-width="2"/></svg></div>
+                                <div class="hp-face hp-back"><svg width="90" height="90"><polygon points="45,2 88,88 2,88" fill="rgba(245, 158, 11, 0.5)" stroke="var(--warning)" stroke-width="2"/></svg></div>
+                                <div class="hp-face hp-right"><svg width="90" height="90"><polygon points="45,2 88,88 2,88" fill="rgba(245, 158, 11, 0.5)" stroke="var(--warning)" stroke-width="2"/></svg></div>
+                                <div class="hp-face hp-left"><svg width="90" height="90"><polygon points="45,2 88,88 2,88" fill="rgba(245, 158, 11, 0.5)" stroke="var(--warning)" stroke-width="2"/></svg></div>
+                            </div>
+                        </div>
+                    </div>
+                    <h3>Limas</h3>
+                    <p style="margin: 1rem 0; font-size: 0.9rem; color: var(--text-muted);">Bangun ruang dengan alas segi-n dan sisi tegak segitiga.</p>
+                    <button class="btn btn-primary" onclick="showMateriDetail('limas')">Pelajari Detail</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SIMULATOR -->
+        <section id="simulator">
+            <h2 class="section-title">Simulator Perhitungan</h2>
+            <div class="simulator-grid">
+                <div class="sim-input glass">
+                    <h3>Input Data</h3>
+                    <div class="form-group mt-2">
+                        <label>Pilih Bangun</label>
+                        <select id="sim-shape" onchange="updateSimulatorUI()">
+                            <option value="kubus">Kubus</option>
+                            <option value="balok">Balok</option>
+                            <option value="prisma_segitiga">Prisma Segitiga</option>
+                            <option value="prisma_persegi">Prisma Segiempat</option>
+                            <option value="limas_segitiga">Limas Segitiga</option>
+                            <option value="limas_segiempat">Limas Segiempat</option>
+                        </select>
+                    </div>
+                    <div id="input-kubus">
+                        <div class="form-group"><label>Sisi (s) cm</label><input type="number" id="sim-s" oninput="calculateSim()" placeholder="Contoh: 10"></div>
+                    </div>
+                    <div id="input-balok" style="display:none;">
+                        <div class="form-group"><label>Panjang (p) cm</label><input type="number" id="sim-p" oninput="calculateSim()" placeholder="Contoh: 10"></div>
+                        <div class="form-group"><label>Lebar (l) cm</label><input type="number" id="sim-l" oninput="calculateSim()" placeholder="Contoh: 6"></div>
+                        <div class="form-group"><label>Tinggi (t) cm</label><input type="number" id="sim-t" oninput="calculateSim()" placeholder="Contoh: 4"></div>
+                    </div>
+                    <!-- Input Prisma Segitiga -->
+                    <div id="input-prisma_segitiga" style="display:none;">
+                        <div class="form-group"><label>Alas Segitiga (a) cm</label><input type="number" id="sim-pr-a" oninput="calculateSim()" placeholder="Contoh: 3"></div>
+                        <div class="form-group"><label>Tinggi Segitiga (ta) cm</label><input type="number" id="sim-pr-ta" oninput="calculateSim()" placeholder="Contoh: 4"></div>
+                        <div class="form-group"><label>Tinggi Prisma (tp) cm</label><input type="number" id="sim-pr-tp" oninput="calculateSim()" placeholder="Contoh: 10"></div>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: -0.5rem; margin-bottom: 1rem;">*Asumsi alas berupa segitiga siku-siku.</p>
+                    </div>
+                    <!-- Input Prisma Persegi -->
+                    <div id="input-prisma_persegi" style="display:none;">
+                        <div class="form-group"><label>Sisi Alas Persegi (s) cm</label><input type="number" id="sim-pr-s" oninput="calculateSim()" placeholder="Contoh: 5"></div>
+                        <div class="form-group"><label>Tinggi Prisma (tp) cm</label><input type="number" id="sim-pr-p-tp" oninput="calculateSim()" placeholder="Contoh: 10"></div>
+                    </div>
+                    <!-- Input Limas Segitiga -->
+                    <div id="input-limas_segitiga" style="display:none;">
+                        <div class="form-group"><label>Sisi Alas Segitiga Sama Sisi (s) cm</label><input type="number" id="sim-li-s-sisi" oninput="calculateSim()" placeholder="Contoh: 6"></div>
+                        <div class="form-group"><label>Tinggi Limas (t) cm</label><input type="number" id="sim-li-s-t" oninput="calculateSim()" placeholder="Contoh: 8"></div>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: -0.5rem; margin-bottom: 1rem;">*Asumsi alas berupa segitiga sama sisi.</p>
+                    </div>
+                    <!-- Input Limas Segiempat -->
+                    <div id="input-limas_segiempat" style="display:none;">
+                        <div class="form-group"><label>Sisi Alas Persegi (s) cm</label><input type="number" id="sim-li-s" oninput="calculateSim()" placeholder="Contoh: 10"></div>
+                        <div class="form-group"><label>Tinggi Limas (t) cm</label><input type="number" id="sim-li-t" oninput="calculateSim()" placeholder="Contoh: 12"></div>
+                    </div>
+                </div>
+                <div class="sim-output glass">
+                    <h3>Hasil Perhitungan Realtime</h3>
+                    <div class="result-box">
+                        <h4>Volume</h4><p id="res-volume-rumus">-</p><h3 id="res-volume-hasil" style="color: var(--primary); margin-top: 5px;">0 cm³</h3>
+                    </div>
+                    <div class="result-box">
+                        <h4>Luas Permukaan</h4><p id="res-luas-rumus">-</p><h3 id="res-luas-hasil" style="color: var(--secondary); margin-top: 5px;">0 cm²</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI TUTOR -->
+        <section id="ai-tutor">
+            <h2 class="section-title">AI Tutor MathCraft</h2>
+            <div class="chat-container glass">
+                <div class="chat-box" id="chat-box">
+                    <div class="message msg-bot">
+                        Halo! Saya AI Tutor MathCraft. Silakan tanyakan saya tentang rumus bangun ruang atau bangun datar!
+                    </div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" id="chat-input" placeholder="Tanyakan sesuatu... (contoh: apa rumus luas lingkaran?)" onkeypress="handleChatEnter(event)">
+                    <button class="btn btn-primary" onclick="sendChat()">Kirim 🚀</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- LATIHAN -->
+        <section id="latihan">
+            <h2 class="section-title">Latihan Soal</h2>
+            <div class="quiz-container glass" id="quiz-area" style="padding: 2rem;">
+                <div style="display:flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <h4 id="quiz-progress">Soal 1 dari 10</h4>
+                </div>
+                <h3 id="quiz-question" style="margin-bottom: 1.5rem;">Memuat soal...</h3>
+                <div class="options-grid" id="quiz-options"></div>
+                <div style="margin-top: 2rem; display: flex; justify-content: space-between; align-items: center;">
+                    <p id="quiz-feedback" style="font-weight: bold;"></p>
+                    <button class="btn btn-primary" id="btn-next-quiz" style="display:none;" onclick="nextQuestion()">Selanjutnya</button>
+                </div>
+            </div>
+
+            <!-- HASIL EVALUASI -->
+            <div class="quiz-container glass" id="evaluasi" style="padding: 3rem;">
+                <h2 style="color: var(--primary);">Hasil Evaluasi</h2>
+                <div class="score-circle" id="final-score">80</div>
+                <h3 id="eval-kategori">Kategori: Baik</h3>
+                <p style="margin: 1rem 0;" id="eval-detail">Benar: 8 | Salah: 2</p>
+                <button class="btn btn-secondary" onclick="startQuiz()">Ulangi Latihan</button>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <p>&copy; 2026 MathCraft. Visualisasi & AI Tutor Interaktif.</p>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- LOGIKA SCROLL HIGHLIGHT ---
+        const mainContent = document.querySelector('.main-content');
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.sidebar-menu a');
+
+        mainContent.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (mainContent.scrollTop >= sectionTop - 150) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href').includes(current)) {
+                    a.classList.add('active');
+                }
+            });
+        });
+
+        // --- LOADING SCREEN & POPUPS LOGIC ---
+        setTimeout(() => {
+            const loading = document.getElementById('loading');
+            if(loading) loading.style.opacity = '0';
+            
+            setTimeout(() => {
+                if(loading) loading.style.display = 'none';
+                const popupCapaian = document.getElementById('popup-capaian');
+                if(popupCapaian) popupCapaian.classList.add('active');
+            }, 500);
+        }, 2000);
+
+        function nextPopup() {
+            document.getElementById('popup-capaian').classList.remove('active');
+            setTimeout(() => {
+                document.getElementById('popup-tujuan').classList.add('active');
+            }, 300);
+        }
+
+        function closePopups() {
+            document.getElementById('popup-tujuan').classList.remove('active');
+        }
+
+        // --- HTML PENGONTROL JARING BERSAMA ---
+        const jaringControlsHTML = `
+            <p style="text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: -10px;">(Geser / Drag dengan mouse untuk memutar manual)</p>
+            <div style="display:flex; flex-direction: column; align-items: center; gap: 1rem; margin-top: 1.5rem;">
+                <div style="display:flex; gap: 1rem;">
+                    <button class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="putarOtomatis()">Putar Otomatis</button>
+                    <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="toggleJaringOtomatis()" id="btnToggleJaring">Buka Jaring</button>
+                </div>
+                <div style="width: 100%; max-width: 250px; text-align: center;">
+                    <label for="jaringSlider" style="font-size: 0.85rem; font-weight: 600; color: var(--text-main);">Geser Buka Jaring-jaring:</label>
+                    <input type="range" id="jaringSlider" min="0" max="100" value="0" style="width: 100%; margin-top: 0.5rem; accent-color: var(--primary); cursor: pointer;" oninput="geserJaring(this.value, true)">
+                </div>
+            </div>
+        `;
+
+        // --- MODAL MATERI (DILENGKAPI 3D INTERAKTIF DI DALAMNYA) ---
+        // PERBAIKAN: Penempatan posisi koordinat 'top: 0; left: 0;' dan 'transform-origin: 50% 50% 0;' 
+        // secara eksplisit pada kontainer modal dan alas agar putaran 100% presisi dan stabil di satu titik tengah.
+        const detailMateriData = {
+            kubus: {
+                title: "📦 Materi Detail: Kubus",
+                visual3D: `
+                    <div id="drag-container" style="display:flex; justify-content:center; align-items:center; perspective: 1000px; height: 220px; touch-action: none; cursor: grab;">
+                        <div class="cube-unfold-container" id="modalShape" data-rot-x="-20" data-rot-y="35" style="animation: none; transform: rotateX(-20deg) rotateY(35deg); transform-style: preserve-3d; width: 80px; height: 80px; position: relative; --fold-p: 1; transition: transform 0.1s ease-out; transform-origin: 40px 40px 0;">
+                            <div class="face-bottom" style="position: absolute; top: 0; left: 0; width: 80px; height: 80px; background: rgba(99, 102, 241, 0.35); transform: rotateX(90deg) translateZ(-40px); transform-style: preserve-3d; box-shadow: inset 0 0 0 2px var(--primary), inset 0 0 15px rgba(0,0,0,0.2); transform-origin: 40px 40px 0;">
+                                <div class="face-nested face-left" style="position: absolute; width: 80px; height: 80px; background: rgba(99, 102, 241, 0.35); transform-style: preserve-3d; left: -80px; top: 0; transform-origin: right center; transform: rotateY(calc(-90deg * var(--fold-p))); box-shadow: inset 0 0 0 2px var(--primary), inset 0 0 15px rgba(0,0,0,0.2);"></div>
+                                <div class="face-nested face-right" style="position: absolute; width: 80px; height: 80px; background: rgba(99, 102, 241, 0.35); transform-style: preserve-3d; left: 80px; top: 0; transform-origin: left center; transform: rotateY(calc(90deg * var(--fold-p))); box-shadow: inset 0 0 0 2px var(--primary), inset 0 0 15px rgba(0,0,0,0.2);"></div>
+                                <div class="face-nested face-front" style="position: absolute; width: 80px; height: 80px; background: rgba(99, 102, 241, 0.35); transform-style: preserve-3d; left: 0; top: 80px; transform-origin: top center; transform: rotateX(calc(-90deg * var(--fold-p))); box-shadow: inset 0 0 0 2px var(--primary), inset 0 0 15px rgba(0,0,0,0.2);"></div>
+                                <div class="face-nested face-back" style="position: absolute; width: 80px; height: 80px; background: rgba(99, 102, 241, 0.35); transform-style: preserve-3d; left: 0; top: -80px; transform-origin: bottom center; transform: rotateX(calc(90deg * var(--fold-p))); box-shadow: inset 0 0 0 2px var(--primary), inset 0 0 15px rgba(0,0,0,0.2);">
+                                    <div class="face-nested face-top" style="position: absolute; width: 80px; height: 80px; background: rgba(99, 102, 241, 0.35); transform-style: preserve-3d; left: 0; top: -80px; transform-origin: bottom center; transform: rotateX(calc(90deg * var(--fold-p))); box-shadow: inset 0 0 0 2px var(--primary), inset 0 0 15px rgba(0,0,0,0.2);"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ${jaringControlsHTML}
+                `,
+                body: `
+                    <strong>Definisi:</strong><br>
+                    Kubus adalah bangun ruang sisi datar yang dibatasi oleh 6 buah persegi yang kongruen (sama besar dan sebangun).<br><br>
+                    
+                    <strong>Sifat-Sifat Kubus:</strong>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 1rem;">
+                        <li>Memiliki <strong>6 sisi</strong> berbentuk persegi yang kongruen.</li>
+                        <li>Memiliki <strong>12 rusuk</strong> yang sama panjang.</li>
+                        <li>Memiliki <strong>8 titik sudut</strong>.</li>
+                        <li>Memiliki <strong>12 diagonal bidang</strong> (sisi) yang sama panjang (Rumus: s√2).</li>
+                        <li>Memiliki <strong>4 diagonal ruang</strong> yang sama panjang dan berpotongan di satu titik (Rumus: s√3).</li>
+                        <li>Memiliki <strong>6 bidang diagonal</strong> yang berbentuk persegi panjang kongruen.</li>
+                        <li>Semua sudut antar sisi yang berpotongan saling tegak lurus (90°).</li>
+                    </ul>
+                    
+                    <strong>Rumus-Rumus:</strong>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 1rem;">
+                        <li><strong>Volume (V)</strong> = s × s × s atau s³</li>
+                        <li><strong>Luas Permukaan (L)</strong> = 6 × s²</li>
+                        <li><strong>Panjang Kerangka</strong> = 12 × s</li>
+                    </ul>
+                `
+            },
+            balok: {
+                title: "🧱 Materi Detail: Balok",
+                visual3D: `
+                    <div id="drag-container" style="display:flex; justify-content:center; align-items:center; perspective: 1000px; height: 220px; touch-action: none; cursor: grab;">
+                        <div class="cube-unfold-container" id="modalShape" data-rot-x="-20" data-rot-y="-40" style="animation: none; transform: rotateX(-20deg) rotateY(-40deg); transform-style: preserve-3d; width: 100px; height: 60px; position: relative; --fold-p: 1; transition: transform 0.1s ease-out; transform-origin: 50px 30px 0;">
+                            <div class="face-bottom" style="position: absolute; top: 0; left: 0; width: 100px; height: 60px; background: rgba(16, 185, 129, 0.35); transform: rotateX(90deg) translateZ(-20px); transform-style: preserve-3d; box-shadow: inset 0 0 0 2px var(--secondary), inset 0 0 15px rgba(0,0,0,0.2); transform-origin: 50px 30px 0;">
+                                <div class="face-nested face-left" style="position: absolute; width: 40px; height: 60px; background: rgba(16, 185, 129, 0.35); transform-style: preserve-3d; left: -40px; top: 0; transform-origin: right center; transform: rotateY(calc(-90deg * var(--fold-p))); box-shadow: inset 0 0 0 2px var(--secondary), inset 0 0 15px rgba(0,0,0,0.2);"></div>
+                                <div class="face-nested face-right" style="position: absolute; width: 40px; height: 60px; background: rgba(16, 185, 129, 0.35); transform-style: preserve-3d; left: 100px; top: 0; transform-origin: left center; transform: rotateY(calc(90deg * var(--fold-p))); box-shadow: inset 0 0 0 2px var(--secondary), inset 0 0 15px rgba(0,0,0,0.2);"></div>
+                                <div class="face-nested face-front" style="position: absolute; width: 100px; height: 40px; background: rgba(16, 185, 129, 0.35); transform-style: preserve-3d; left: 0; top: 60px; transform-origin: top center; transform: rotateX(calc(-90deg * var(--fold-p))); box-shadow: inset 0 0 0 2px var(--secondary), inset 0 0 15px rgba(0,0,0,0.2);"></div>
+                                <div class="face-nested face-back" style="position: absolute; width: 100px; height: 40px; background: rgba(16, 185, 129, 0.35); transform-style: preserve-3d; left: 0; top: -40px; transform-origin: bottom center; transform: rotateX(calc(90deg * var(--fold-p))); box-shadow: inset 0 0 0 2px var(--secondary), inset 0 0 15px rgba(0,0,0,0.2);">
+                                    <div class="face-nested face-top" style="position: absolute; width: 100px; height: 60px; background: rgba(16, 185, 129, 0.35); transform-style: preserve-3d; left: 0; top: -60px; transform-origin: bottom center; transform: rotateX(calc(90deg * var(--fold-p))); box-shadow: inset 0 0 0 2px var(--secondary), inset 0 0 15px rgba(0,0,0,0.2);"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ${jaringControlsHTML}
+                `,
+                body: `
+                    <strong>Definisi:</strong><br>
+                    Balok adalah bangun ruang sisi datar yang dibatasi oleh tiga pasang persegi panjang, di mana paling tidak satu pasang di antaranya memiliki ukuran yang berbeda.<br><br>
+                    
+                    <strong>Sifat-Sifat Balok:</strong>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 1rem;">
+                        <li>Memiliki <strong>6 sisi</strong> berbentuk persegi panjang (pasangan sisi yang berhadapan kongruen/sama besar).</li>
+                        <li>Memiliki <strong>12 rusuk</strong> yang dikelompokkan menjadi 4 panjang, 4 lebar, dan 4 tinggi.</li>
+                        <li>Memiliki <strong>8 titik sudut</strong>.</li>
+                        <li>Memiliki <strong>12 diagonal bidang</strong> dan <strong>4 diagonal ruang</strong>.</li>
+                        <li>Memiliki <strong>6 bidang diagonal</strong> berbentuk persegi panjang.</li>
+                    </ul>
+                    
+                    <strong>Rumus-Rumus:</strong>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 1rem;">
+                        <li><strong>Volume (V)</strong> = p × l × t</li>
+                        <li><strong>Luas Permukaan (L)</strong> = 2 × ((p×l) + (p×t) + (l×t))</li>
+                        <li><strong>Panjang Kerangka</strong> = 4 × (p + l + t)</li>
+                    </ul>
+                `
+            },
+            prisma: {
+                title: "📐 Materi Detail: Prisma",
+                visual3D: `
+                    <div id="drag-container" style="display:flex; justify-content:center; align-items:center; perspective: 1000px; height: 220px; touch-action: none; cursor: grab;">
+                        <div class="cube-unfold-container" id="modalShape" data-rot-x="-15" data-rot-y="25" style="animation: none; transform: rotateX(-15deg) rotateY(25deg); transform-style: preserve-3d; width: 80px; height: 100px; position: relative; --fold-p: 1; transition: transform 0.1s ease-out; transform-origin: 40px 50px 0;">
+                            <div class="face-bottom" style="position: absolute; top: 0; left: 0; width: 80px; height: 100px; background: rgba(168, 85, 247, 0.45); transform: rotateX(90deg) translateZ(-34.64px); transform-style: preserve-3d; box-shadow: inset 0 0 0 2px #a855f7, inset 0 0 15px rgba(0,0,0,0.1); transform-origin: 40px 50px 0;">
+                                <div class="face-nested face-left" style="position: absolute; width: 80px; height: 100px; background: rgba(168, 85, 247, 0.45); transform-style: preserve-3d; left: -80px; top: 0; transform-origin: right center; transform: rotateY(calc(-120deg * var(--fold-p))); box-shadow: inset 0 0 0 2px #a855f7, inset 0 0 15px rgba(0,0,0,0.1);"></div>
+                                <div class="face-nested face-right" style="position: absolute; width: 80px; height: 100px; background: rgba(168, 85, 247, 0.45); transform-style: preserve-3d; left: 80px; top: 0; transform-origin: left center; transform: rotateY(calc(120deg * var(--fold-p))); box-shadow: inset 0 0 0 2px #a855f7, inset 0 0 15px rgba(0,0,0,0.1);"></div>
+                                <div class="face-nested face-front" style="position: absolute; width: 80px; height: 70px; transform-style: preserve-3d; left: 0; top: 100px; transform-origin: top center; transform: rotateX(calc(-90deg * var(--fold-p)));">
+                                    <svg width="80" height="70" viewBox="0 0 80 70"><polygon points="1,1 79,1 40,68" fill="rgba(168, 85, 247, 0.45)" stroke="#a855f7" stroke-width="2" stroke-linejoin="round"/></svg>
+                                </div>
+                                <div class="face-nested face-back" style="position: absolute; width: 80px; height: 70px; transform-style: preserve-3d; left: 0; top: -70px; transform-origin: bottom center; transform: rotateX(calc(90deg * var(--fold-p)));">
+                                    <svg width="80" height="70" viewBox="0 0 80 70"><polygon points="40,2 79,69 1,69" fill="rgba(168, 85, 247, 0.45)" stroke="#a855f7" stroke-width="2" stroke-linejoin="round"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ${jaringControlsHTML}
+                `,
+                body: `
+                    <strong>Definisi:</strong><br>
+                    Prisma adalah bangun ruang yang dibatasi oleh dua bidang sejajar dan kongruen (disebut alas dan tutup), serta sisi-sisi tegak yang menghubungkan keduanya.<br><br>
+                    
+                    <strong>Sifat-Sifat Prisma (Contoh: Prisma Segitiga):</strong>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 1rem;">
+                        <li>Memiliki bidang alas dan bidang atas (tutup) yang berbentuk segitiga dan kongruen.</li>
+                        <li>Memiliki <strong>5 sisi</strong> (2 sisi alas-tutup, dan 3 sisi tegak).</li>
+                        <li>Memiliki <strong>9 rusuk</strong> (3 rusuk alas, 3 rusuk atap, 3 rusuk tegak/tinggi).</li>
+                        <li>Memiliki <strong>6 titik sudut</strong>.</li>
+                        <li>Sisi tegaknya selalu berbentuk persegi atau persegi panjang.</li>
+                    </ul>
+                `
+            },
+            limas: {
+                title: "🔺 Materi Detail: Limas",
+                visual3D: `
+                    <div id="drag-container" style="display:flex; justify-content:center; align-items:center; perspective: 1000px; height: 220px; touch-action: none; cursor: grab;">
+                        <div class="cube-unfold-container" id="modalShape" data-rot-x="-25" data-rot-y="30" style="animation: none; transform: rotateX(-25deg) rotateY(30deg); transform-style: preserve-3d; width: 100px; height: 100px; position: relative; --fold-p: 1; transition: transform 0.1s ease-out; transform-origin: 50px 50px 0;">
+                            <div class="face-bottom" style="position: absolute; top: 0; left: 0; width: 100px; height: 100px; background: rgba(245, 158, 11, 0.45); transform: rotateX(90deg) translateZ(-35.35px); transform-style: preserve-3d; box-shadow: inset 0 0 0 2px var(--warning), inset 0 0 15px rgba(0,0,0,0.1); transform-origin: 50px 50px 0;">
+                                <div class="face-nested face-left" style="position: absolute; width: 86.6px; height: 100px; transform-style: preserve-3d; left: -86.6px; top: 0; transform-origin: right center; transform: rotateY(calc(-125.26deg * var(--fold-p)));">
+                                    <svg width="86.6" height="100"><polygon points="85,1 85,99 1,50" fill="rgba(245, 158, 11, 0.45)" stroke="var(--warning)" stroke-width="2" stroke-linejoin="round"/></svg>
+                                </div>
+                                <div class="face-nested face-right" style="position: absolute; width: 86.6px; height: 100px; transform-style: preserve-3d; left: 100px; top: 0; transform-origin: left center; transform: rotateY(calc(125.26deg * var(--fold-p)));">
+                                    <svg width="86.6" height="100"><polygon points="1,1 1,99 85,50" fill="rgba(245, 158, 11, 0.45)" stroke="var(--warning)" stroke-width="2" stroke-linejoin="round"/></svg>
+                                </div>
+                                <div class="face-nested face-front" style="position: absolute; width: 100px; height: 86.6px; transform-style: preserve-3d; left: 0; top: 100px; transform-origin: top center; transform: rotateX(calc(-125.26deg * var(--fold-p)));">
+                                    <svg width="100" height="86.6"><polygon points="1,1 99,1 50,85" fill="rgba(245, 158, 11, 0.45)" stroke="var(--warning)" stroke-width="2" stroke-linejoin="round"/></svg>
+                                </div>
+                                <div class="face-nested face-back" style="position: absolute; width: 100px; height: 86.6px; transform-style: preserve-3d; left: 0; top: -86.6px; transform-origin: bottom center; transform: rotateX(calc(125.26deg * var(--fold-p)));">
+                                    <svg width="100" height="86.6"><polygon points="50,1 99,85 1,85" fill="rgba(245, 158, 11, 0.45)" stroke="var(--warning)" stroke-width="2" stroke-linejoin="round"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ${jaringControlsHTML}
+                `,
+                body: `
+                    <strong>Definisi:</strong><br>
+                    Limas adalah bangun ruang yang dibatasi oleh alas dan sisi-sisi tegak berbentuk segitiga yang semuanya bertemu di satu titik puncak.<br><br>
+                    
+                    <strong>Sifat-Sifat Limas (Contoh: Limas Segiempat):</strong>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 1rem;">
+                        <li>Memiliki alas berbentuk segiempat (persegi/persegi panjang).</li>
+                        <li>Memiliki <strong>5 sisi</strong> (1 sisi alas dan 4 sisi tegak).</li>
+                        <li>Memiliki <strong>8 rusuk</strong> (4 rusuk alas dan 4 rusuk tegak).</li>
+                        <li>Memiliki <strong>5 titik sudut</strong> (4 di alas dan 1 titik puncak).</li>
+                        <li>Sisi tegaknya selalu berbentuk segitiga.</li>
+                    </ul>
+                `
+            }
+        };
+
+        let currentRotX = -20;
+        let currentRotY = 35;
+        let currentScale = 1;
+        let isJaringBuka = false;
+        window.foldAnimId = null;
+
+        function showMateriDetail(key) {
+            const data = detailMateriData[key];
+            if (data) {
+                document.getElementById('modal-materi-title').innerText = data.title;
+                document.getElementById('modal-materi-3d').innerHTML = data.visual3D;
+                document.getElementById('modal-materi-body').innerHTML = data.body;
+                document.getElementById('popup-detail-materi').classList.add('active');
+                
+                setTimeout(() => {
+                    const shape = document.getElementById('modalShape');
+                    if(shape) {
+                        currentRotX = parseFloat(shape.getAttribute('data-rot-x') || -20);
+                        currentRotY = parseFloat(shape.getAttribute('data-rot-y') || 35);
+                        currentScale = 1;
+                        isJaringBuka = false;
+                        shape.style.transform = `scale(${currentScale}) rotateX(${currentRotX}deg) rotateY(${currentRotY}deg)`;
+                        initDraggable3D('modalShape', 'drag-container');
+                    }
+                }, 100);
+            }
+        }
+
+        function closeMateriModal() {
+            document.getElementById('popup-detail-materi').classList.remove('active');
+            if(window.currentDragCleanUp) {
+                window.currentDragCleanUp();
+                window.currentDragCleanUp = null;
+            }
+            if(window.foldAnimId) cancelAnimationFrame(window.foldAnimId);
+        }
+
+        // --- INTERAKTIF DRAG & JARING-JARING LOGIC ---
+        function toggleJaringOtomatis() {
+            const slider = document.getElementById('jaringSlider');
+            if(!slider) return;
+            
+            const btn = document.getElementById('btnToggleJaring');
+            isJaringBuka = !isJaringBuka;
+            if(btn) btn.innerText = isJaringBuka ? "Tutup Jaring" : "Buka Jaring";
+            
+            // Animasi slider
+            const target = isJaringBuka ? 100 : 0;
+            const start = parseFloat(slider.value);
+            const duration = 1200; 
+            const startTime = performance.now();
+
+            function step(time) {
+                let elapsed = time - startTime;
+                let progress = Math.min(elapsed / duration, 1);
+                let ease = progress < 0.5 ? 4 * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+                
+                slider.value = start + (target - start) * ease;
+                geserJaring(slider.value, false);
+
+                if(progress < 1) {
+                    window.foldAnimId = requestAnimationFrame(step);
+                }
+            }
+            
+            cancelAnimationFrame(window.foldAnimId);
+            window.foldAnimId = requestAnimationFrame(step);
+        }
+
+        function geserJaring(val, isManual = true) {
+            const cube = document.getElementById('modalShape');
+            if (!cube) return;
+            
+            if(isManual) cancelAnimationFrame(window.foldAnimId);
+
+            cube.style.animation = 'none'; 
+
+            let p = val / 100; 
+            
+            let foldP = 1 - p; 
+            cube.style.setProperty('--fold-p', foldP);
+
+            let baseRotX = parseFloat(cube.getAttribute('data-rot-x') || -20);
+            let baseRotY = parseFloat(cube.getAttribute('data-rot-y') || 35);
+
+            currentRotX = baseRotX * (1 - p); 
+            currentRotY = baseRotY * (1 - p); 
+            currentScale = 1 - (0.35 * p); 
+            
+            cube.style.transform = `scale(${currentScale}) rotateX(${currentRotX}deg) rotateY(${currentRotY}deg)`;
+            
+            const btn = document.getElementById('btnToggleJaring');
+            if(btn && isManual) {
+                if(val >= 50) {
+                    isJaringBuka = true;
+                    btn.innerText = "Tutup Jaring";
+                } else {
+                    isJaringBuka = false;
+                    btn.innerText = "Buka Jaring";
+                }
+            }
+        }
+
+        function putarOtomatis() {
+            const shape = document.getElementById('modalShape');
+            if(!shape) return;
+
+            cancelAnimationFrame(window.foldAnimId); 
+
+            const slider = document.getElementById('jaringSlider');
+            if(slider) {
+                slider.value = 0;
+                geserJaring(0, false); 
+                isJaringBuka = false;
+                const btn = document.getElementById('btnToggleJaring');
+                if(btn) btn.innerText = "Buka Jaring";
+            }
+
+            shape.style.transition = 'transform 0.5s ease';
+            currentScale = 1;
+            
+            setTimeout(() => {
+                shape.style.animation = 'elegantSpin 6s linear infinite';
+            }, 10);
+
+            setTimeout(() => { shape.style.transition = 'none'; }, 500);
+        }
+
+        function initDraggable3D(elId, containerId) {
+            const el = document.getElementById(elId);
+            const container = document.getElementById(containerId);
+            if (!el || !container) return;
+            
+            const slider = document.getElementById('jaringSlider');
+            if(slider) currentScale = 1 - (0.35 * (slider.value / 100));
+            else currentScale = 1;
+            
+            let isDragging = false;
+            let startX, startY;
+
+            const startDrag = (e) => {
+                if(e.target.tagName.toLowerCase() === 'button' || e.target.tagName.toLowerCase() === 'input') return; 
+                isDragging = true;
+                container.style.cursor = 'grabbing';
+                el.style.animation = 'none'; 
+                el.style.transition = 'none'; 
+                
+                let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                let clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                startX = clientX;
+                startY = clientY;
+            };
+
+            const onDrag = (e) => {
+                if (!isDragging) return;
+                e.preventDefault(); 
+                
+                let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                let clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                
+                let deltaX = clientX - startX;
+                let deltaY = clientY - startY;
+                
+                currentRotY += deltaX * 0.6;
+                currentRotX -= deltaY * 0.6; 
+                
+                el.style.transform = `scale(${currentScale}) rotateX(${currentRotX}deg) rotateY(${currentRotY}deg)`;
+                
+                startX = clientX;
+                startY = clientY;
+            };
+
+            const stopDrag = () => {
+                isDragging = false;
+                container.style.cursor = 'grab';
+            };
+
+            container.addEventListener('mousedown', startDrag);
+            container.addEventListener('touchstart', startDrag, {passive: false});
+            
+            document.addEventListener('mousemove', onDrag);
+            document.addEventListener('touchmove', onDrag, {passive: false});
+            
+            document.addEventListener('mouseup', stopDrag);
+            document.addEventListener('touchend', stopDrag);
+            
+            window.currentDragCleanUp = () => {
+                document.removeEventListener('mousemove', onDrag);
+                document.removeEventListener('touchmove', onDrag);
+                document.removeEventListener('mouseup', stopDrag);
+                document.removeEventListener('touchend', stopDrag);
+            };
+        }
+
+        // --- SIMULATOR LOGIC ---
+        function updateSimulatorUI() {
+            const shape = document.getElementById('sim-shape').value;
+            const shapes = ['kubus', 'balok', 'prisma_segitiga', 'prisma_persegi', 'limas_segitiga', 'limas_segiempat'];
+            
+            shapes.forEach(id => {
+                const el = document.getElementById(`input-${id}`);
+                if(el) {
+                    el.style.display = shape === id ? 'block' : 'none';
+                }
+            });
+            calculateSim();
+        }
+
+        function calculateSim() {
+            const shape = document.getElementById('sim-shape').value;
+            let v = 0, l = 0, textV = "-", textL = "-";
+
+            if(shape === 'kubus') {
+                const s = parseFloat(document.getElementById('sim-s').value) || 0;
+                v = s * s * s;
+                l = 6 * (s * s);
+                textV = `V = s³ = ${s} × ${s} × ${s}`;
+                textL = `L = 6s² = 6 × (${s} × ${s})`;
+            } else if (shape === 'balok') {
+                const p = parseFloat(document.getElementById('sim-p').value) || 0;
+                const lebar = parseFloat(document.getElementById('sim-l').value) || 0;
+                const t = parseFloat(document.getElementById('sim-t').value) || 0;
+                v = p * lebar * t;
+                l = 2 * ((p * lebar) + (p * t) + (lebar * t));
+                textV = `V = p × l × t = ${p} × ${lebar} × ${t}`;
+                textL = `L = 2(pl + pt + lt) = 2(${p*lebar} + ${p*t} + ${lebar*t})`;
+            } else if (shape === 'prisma_segitiga') {
+                const a = parseFloat(document.getElementById('sim-pr-a').value) || 0;
+                const ta = parseFloat(document.getElementById('sim-pr-ta').value) || 0;
+                const tp = parseFloat(document.getElementById('sim-pr-tp').value) || 0;
+                const la = 0.5 * a * ta; 
+                v = la * tp;
+                textV = `V = La × tp = (${la}) × ${tp}`;
+                const miring = Math.sqrt((a*a) + (ta*ta));
+                const ka = a + ta + miring;
+                l = (2 * la) + (ka * tp);
+                textL = `L = (2 × La) + (Ka × tp) = (2 × ${la}) + (${ka.toFixed(2)} × ${tp})`;
+                v = v % 1 === 0 ? v : v.toFixed(2);
+                l = l % 1 === 0 ? l : l.toFixed(2);
+            } else if (shape === 'prisma_persegi') {
+                const s = parseFloat(document.getElementById('sim-pr-s').value) || 0;
+                const tp = parseFloat(document.getElementById('sim-pr-p-tp').value) || 0;
+                const la = s * s;
+                v = la * tp;
+                textV = `V = La × tp = (${la}) × ${tp}`;
+                const ka = 4 * s;
+                l = (2 * la) + (ka * tp);
+                textL = `L = (2 × La) + (Ka × tp) = (2 × ${la}) + (${ka} × ${tp})`;
+                v = v % 1 === 0 ? v : v.toFixed(2);
+                l = l % 1 === 0 ? l : l.toFixed(2);
+            } else if (shape === 'limas_segiempat') {
+                const s = parseFloat(document.getElementById('sim-li-s').value) || 0;
+                const t = parseFloat(document.getElementById('sim-li-t').value) || 0;
+                const la = s * s;
+                v = (1/3) * la * t;
+                textV = `V = ⅓ × La × t = ⅓ × ${la} × ${t}`;
+                const ts = Math.sqrt(Math.pow(s/2, 2) + Math.pow(t, 2));
+                const lst = 0.5 * s * ts;
+                l = la + (4 * lst);
+                textL = `L = La + (4 × L.segitiga) = ${la} + (4 × ${lst.toFixed(2)})`;
+                v = v % 1 === 0 ? v : v.toFixed(2);
+                l = l % 1 === 0 ? l : l.toFixed(2);
+            } else if (shape === 'limas_segitiga') {
+                const s = parseFloat(document.getElementById('sim-li-s-sisi').value) || 0;
+                const t = parseFloat(document.getElementById('sim-li-s-t').value) || 0;
+                // Luas alas segitiga sama sisi
+                const la = 0.25 * s * s * Math.sqrt(3);
+                v = (1/3) * la * t;
+                textV = `V = ⅓ × La × t = ⅓ × ${la.toFixed(2)} × ${t}`;
+                
+                // Tinggi segitiga pada sisi tegak
+                const apotemaAlas = s / (2 * Math.sqrt(3));
+                const ts = Math.sqrt(t*t + apotemaAlas*apotemaAlas);
+                const lst = 0.5 * s * ts;
+                
+                l = la + (3 * lst);
+                textL = `L = La + (3 × L.segitiga) = ${la.toFixed(2)} + (3 × ${lst.toFixed(2)})`;
+                v = v % 1 === 0 ? v : v.toFixed(2);
+                l = l % 1 === 0 ? l : l.toFixed(2);
+            }
+
+            document.getElementById('res-volume-rumus').innerText = textV;
+            document.getElementById('res-volume-hasil').innerText = `${v} cm³`;
+            document.getElementById('res-luas-rumus').innerText = textL;
+            document.getElementById('res-luas-hasil').innerText = `${l} cm²`;
+        }
+
+        // --- AI TUTOR LOGIC ---
+        const aiKnowledgeBase = [
+            { keywords: ["pengertian", "kubus"], answer: "Kubus adalah bangun ruang sisi datar yang semua sisinya berbentuk persegi dan ukurannya sama besar." },
+            { keywords: ["volume", "kubus"], answer: "Volume kubus dihitung dengan rumus V = s³ (sisi x sisi x sisi)." },
+            { keywords: ["luas", "kubus"], answer: "Luas permukaan kubus dihitung dengan rumus L = 6s²." },
+            { keywords: ["volume", "balok"], answer: "Volume balok dihitung dengan rumus V = p × l × t." },
+            { keywords: ["luas", "balok"], answer: "Luas permukaan balok dihitung dengan L = 2(pl + pt + lt)." },
+            { keywords: ["volume", "prisma"], answer: "Volume prisma dihitung dengan rumus V = Luas Alas × tinggi." },
+            { keywords: ["luas", "prisma"], answer: "Luas permukaan prisma = (2 × Luas Alas) + (Keliling Alas × tinggi)." },
+            { keywords: ["volume", "limas"], answer: "Volume limas dihitung dengan rumus V = 1/3 × Luas Alas × tinggi." },
+            { keywords: ["luas", "limas"], answer: "Luas permukaan limas = Luas Alas + Jumlah Luas Sisi Tegak (segitiga)." },
+            { keywords: ["halo", "hai"], answer: "Halo! Saya AI Tutor MathCraft. Silakan tanyakan saya tentang rumus bangun ruang atau bangun datar." },
+            
+            // --- RUMUS BANGUN DATAR ---
+            { keywords: ["luas", "persegi", "panjang"], answer: "Luas persegi panjang dihitung dengan rumus L = p × l (panjang dikali lebar)." },
+            { keywords: ["keliling", "persegi", "panjang"], answer: "Keliling persegi panjang dihitung dengan rumus K = 2 × (p + l)." },
+            { keywords: ["luas", "persegi"], answer: "Luas persegi dihitung dengan rumus L = s × s (sisi dikali sisi) atau s²." },
+            { keywords: ["keliling", "persegi"], answer: "Keliling persegi dihitung dengan rumus K = 4 × s (4 dikali sisi)." },
+            { keywords: ["luas", "segitiga"], answer: "Luas segitiga dihitung dengan rumus L = ½ × a × t (setengah dikali alas dikali tinggi)." },
+            { keywords: ["keliling", "segitiga"], answer: "Keliling segitiga dihitung dengan menjumlahkan ketiga sisinya (K = a + b + c)." },
+            { keywords: ["luas", "lingkaran"], answer: "Luas lingkaran dihitung dengan rumus L = π × r² (pi dikali jari-jari kuadrat)." },
+            { keywords: ["keliling", "lingkaran"], answer: "Keliling lingkaran dihitung dengan rumus K = 2 × π × r atau K = π × d." },
+            { keywords: ["luas", "jajargenjang"], answer: "Luas jajargenjang dihitung dengan rumus L = a × t (alas dikali tinggi)." },
+            { keywords: ["keliling", "jajargenjang"], answer: "Keliling jajargenjang dihitung dengan menjumlahkan semua sisinya atau K = 2 × (a + b)." },
+            { keywords: ["luas", "trapesium"], answer: "Luas trapesium dihitung dengan rumus L = ½ × (a + b) × t (setengah dikali jumlah sisi sejajar dikali tinggi)." },
+            { keywords: ["keliling", "trapesium"], answer: "Keliling trapesium dihitung dengan menjumlahkan keempat sisinya (K = a + b + c + d)." },
+            { keywords: ["luas", "belah", "ketupat"], answer: "Luas belah ketupat dihitung dengan rumus L = ½ × d1 × d2 (setengah dikali diagonal 1 dikali diagonal 2)." },
+            { keywords: ["keliling", "belah", "ketupat"], answer: "Keliling belah ketupat dihitung dengan rumus K = 4 × s (sama seperti persegi)." },
+            { keywords: ["luas", "layang"], answer: "Luas layang-layang dihitung dengan rumus L = ½ × d1 × d2 (setengah dikali diagonal 1 dikali diagonal 2)." },
+            { keywords: ["keliling", "layang"], answer: "Keliling layang-layang dihitung dengan menjumlahkan keempat sisinya atau K = 2 × (a + b)." }
+        ];
+
+        function handleChatEnter(e) {
+            if(e.key === 'Enter') sendChat();
+        }
+
+        function sendChat() {
+            const inputEl = document.getElementById('chat-input');
+            const msg = inputEl.value.trim().toLowerCase();
+            if(!msg) return;
+
+            addChatMessage(inputEl.value, 'msg-user');
+            inputEl.value = '';
+
+            let reply = "Maaf, saya belum memahami pertanyaan tersebut. Coba tanyakan tentang rumus bangun ruang (seperti kubus, balok) atau bangun datar (seperti segitiga, lingkaran).";
+            
+            for(let item of aiKnowledgeBase) {
+                const match = item.keywords.every(kw => msg.includes(kw));
+                if(match) {
+                    reply = item.answer;
+                    break;
+                }
+            }
+
+            setTimeout(() => {
+                addChatMessage(reply, 'msg-bot');
+                const box = document.getElementById('chat-box');
+                box.scrollTop = box.scrollHeight;
+            }, 600);
+        }
+
+        function addChatMessage(text, className) {
+            const div = document.createElement('div');
+            div.className = `message ${className}`;
+            div.innerText = text;
+            document.getElementById('chat-box').appendChild(div);
+        }
+
+        // --- QUIZ LOGIC ---
+        const quizBank = [
+            { q: "Volume kubus dengan panjang rusuk 8 cm adalah...", options: ["256 cm³", "384 cm³", "512 cm³", "640 cm³"], a: 2 },
+            { q: "Luas permukaan kubus dengan sisi 5 cm adalah...", options: ["125 cm²", "150 cm²", "100 cm²", "250 cm²"], a: 1 },
+            { q: "Balok p=10cm, l=6cm, t=4cm. Volumenya adalah...", options: ["240 cm³", "120 cm³", "60 cm³", "320 cm³"], a: 0 },
+            { q: "Luas balok p=5cm, l=3cm, t=2cm adalah...", options: ["30 cm²", "62 cm²", "45 cm²", "90 cm²"], a: 1 },
+            { q: "Rumus volume prisma segitiga adalah...", options: ["p x l x t", "1/3 x La x t", "La x t", "6 x s²"], a: 2 }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        function startQuiz() {
+            document.getElementById('evaluasi').style.display = 'none';
+            document.getElementById('quiz-area').style.display = 'block';
+            currentQuestion = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            document.getElementById('btn-next-quiz').style.display = 'none';
+            document.getElementById('quiz-feedback').innerText = '';
+            
+            const qData = quizBank[currentQuestion];
+            document.getElementById('quiz-progress').innerText = `Soal ${currentQuestion + 1} dari ${quizBank.length}`;
+            document.getElementById('quiz-question').innerText = `${currentQuestion + 1}. ${qData.q}`;
+            
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            
+            qData.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            if(isAnswered) return;
+            isAnswered = true;
+            
+            const correctIndex = quizBank[currentQuestion].a;
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            if(selectedIndex === correctIndex) {
+                btnElement.style.background = 'var(--secondary)';
+                btnElement.style.color = 'white';
+                document.getElementById('quiz-feedback').innerText = '✅ Jawaban Benar!';
+                document.getElementById('quiz-feedback').style.color = 'var(--secondary)';
+                score++;
+            } else {
+                btnElement.style.background = 'var(--danger)';
+                btnElement.style.color = 'white';
+                buttons[correctIndex].style.background = 'var(--secondary)';
+                buttons[correctIndex].style.color = 'white';
+                document.getElementById('quiz-feedback').innerText = '❌ Jawaban Salah.';
+                document.getElementById('quiz-feedback').style.color = 'var(--danger)';
+            }
+            
+            document.getElementById('btn-next-quiz').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if(currentQuestion < quizBank.length) {
+                loadQuestion();
+            } else {
+                showEvaluasi();
+            }
+        }
+
+        function showEvaluasi() {
+            document.getElementById('quiz-area').style.display = 'none';
+            const evalSec = document.getElementById('evaluasi');
+            evalSec.style.display = 'block';
+            evalSec.style.animation = 'fadeIn 1s ease';
+            
+            const percentage = (score / quizBank.length) * 100;
+            document.getElementById('final-score').innerText = percentage;
+            
+            let kategori = "Kurang";
+            if(percentage >= 80) kategori = "Baik Sekali";
+            else if(percentage >= 60) kategori = "Cukup";
+            
+            document.getElementById('eval-kategori').innerText = `Kategori: ${kategori}`;
+            document.getElementById('eval-detail').innerText = `Benar: ${score} | Salah: ${quizBank.length - score}`;
+        }
+
+        startQuiz();
+
+        // --- THEME TOGGLE LOGIC ---
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        
+        function setTheme(theme) {
+            if (theme === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                themeToggleBtn.innerHTML = '<i class="fa-solid fa-moon"></i> Mode Gelap';
+                localStorage.setItem('mathcraft_theme', 'light');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                themeToggleBtn.innerHTML = '<i class="fa-solid fa-sun"></i> Mode Terang';
+                localStorage.setItem('mathcraft_theme', 'dark');
+            }
+        }
+
+        const savedTheme = localStorage.getItem('mathcraft_theme') || 'light';
+        setTheme(savedTheme);
+
+        themeToggleBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            setTheme(currentTheme === 'light' ? 'dark' : 'light');
+        });
+    </script>
+</body>
+</html>
